@@ -1,3 +1,26 @@
+# v.3.1.0
+CAMBIO DE COMPORTAMIENTO: los códigos de error de ValidationErrorCodes pasan al inglés (todos los códigos de las librerías van en inglés). Cada código es ahora "Validations." más el nombre de su constante. Los nombres de las constantes no cambian; sus valores sí:
+  Invalid             Validations.Invalido       -> Validations.Invalid
+  Required            Validations.Requerido      -> Validations.Required
+  MaxLength           Validations.LongitudMaxima -> Validations.MaxLength
+  MinLength           Validations.LongitudMinima -> Validations.MinLength
+  Name                Validations.Nombre         -> Validations.Name
+  Subdomain           Validations.Subdominio     -> Validations.Subdomain
+  Format              Validations.Formato        -> Validations.Format
+  GreaterThan         Validations.Mayor          -> Validations.GreaterThan
+  GreaterThanOrEqual  Validations.MayorOIgual    -> Validations.GreaterThanOrEqual
+  LessThan            Validations.Menor          -> Validations.LessThan
+  LessThanOrEqual     Validations.MenorOIgual    -> Validations.LessThanOrEqual
+  Between             Validations.Rango          -> Validations.Between
+  Equal               Validations.Igual          -> Validations.Equal
+  NotEqual            Validations.Distinto       -> Validations.NotEqual
+  Enum                Validations.EnumValido     -> Validations.Enum
+  Condition           Validations.Condicion      -> Validations.Condition
+  Depth               Validations.Profundidad    -> Validations.Depth
+  Configuration       Validations.Configuracion  -> Validations.Configuration
+Qué revisar al subir: quien compara con las constantes (ValidationErrorCodes.Invalid...) sólo tiene que recompilar (son const: el valor queda copiado en el código que las usa). Quien guardó, compara o traduce los textos ("Validations.Invalido") en su código, en el frontend, en ficheros de recursos o en datos guardados tiene que cambiarlos por los nuevos. Los mensajes no cambian.
+El adaptador de FluentValidation da los mismos códigos nuevos (NotEmpty da Validations.Required).
+
 # v.3.0.0
 Versión mayor: quita la API antigua, marcada como obsoleta en la 2.3.0 (KPY0005 a KPY0008), y las dependencias que sólo usaba ella. La API nueva de la 2.3.0 no cambia, salvo LoadValidations sin ensamblados (punto 2). Quien ya no usa nada de lo marcado como obsoleto en la 2.3.0 sólo tiene que mirar los puntos 1, 2 y 7.
 
