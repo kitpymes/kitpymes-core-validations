@@ -194,14 +194,14 @@ public class ValidatorTests
     {
         var validator = For(v => v.For(x => x.Name).Custom((name, context) =>
         {
-            context.AddError("Falta un número.", "Usuarios.SinNumero");
+            context.AddError("Falta un número.", "Users.MissingNumber");
             context.AddError("Falta una mayúscula.");
         }));
 
         var errors = await Errors(validator, new Order { Name = "abc" });
 
         Assert.AreEqual(2, errors.Count);
-        Assert.AreEqual("Usuarios.SinNumero", errors[0].Code);
+        Assert.AreEqual("Users.MissingNumber", errors[0].Code);
         Assert.AreEqual("Falta un número.", errors[0].Message);
         Assert.AreEqual(ValidationErrorCodes.Condition, errors[1].Code);
         Assert.IsTrue(errors.All(e => e.Field == "name"));
@@ -210,7 +210,7 @@ public class ValidatorTests
     [TestMethod]
     public async Task Custom_Rejects_Bad_Codes_And_Empty_Messages()
     {
-        foreach (var (message, code) in new (string, string?)[] { ("m", "sinpunto"), ("m", "Validations.Propio"), ("m", "Mod.con espacio"), (" ", null) })
+        foreach (var (message, code) in new (string, string?)[] { ("m", "sinpunto"), ("m", "Validations.Own"), ("m", "Mod.con espacio"), (" ", null) })
         {
             var validator = For(v => v.For(x => x.Name).Custom((_, context) => context.AddError(message, code)));
             await Assert.ThrowsExactlyAsync<ArgumentException>(async () => _ = await validator.ValidateAsync(new Order()));
@@ -237,13 +237,13 @@ public class ValidatorTests
     [TestMethod]
     public async Task WithMessage_And_WithErrorCode_Change_The_Last_Rule()
     {
-        var validator = For(v => v.For(x => x.Name).Required().WithMessage("Pon el nombre.").WithErrorCode("Pedidos.SinNombre").MaxLength(1).ContinueOnError());
+        var validator = For(v => v.For(x => x.Name).Required().WithMessage("Pon el nombre.").WithErrorCode("Orders.MissingName").MaxLength(1).ContinueOnError());
 
         var errors = await Errors(validator, new Order { Name = " " });
 
         Assert.AreEqual(1, errors.Count);
         Assert.AreEqual("Pon el nombre.", errors[0].Message);
-        Assert.AreEqual("Pedidos.SinNombre", errors[0].Code);
+        Assert.AreEqual("Orders.MissingName", errors[0].Code);
 
         errors = await Errors(validator, new Order { Name = "ab" });
         Assert.AreEqual(ValidationErrorCodes.MaxLength, errors[0].Code);
@@ -254,7 +254,7 @@ public class ValidatorTests
     {
         Assert.ThrowsExactly<InvalidOperationException>(() => For(v => v.For(x => x.Name).WithMessage("m")));
         Assert.ThrowsExactly<InvalidOperationException>(() => For(v => v.For(x => x.Name).Custom((_, _) => { }).WithErrorCode("A.B")));
-        Assert.ThrowsExactly<ArgumentException>(() => For(v => v.For(x => x.Name).Required().WithErrorCode("Validations.Propio")));
+        Assert.ThrowsExactly<ArgumentException>(() => For(v => v.For(x => x.Name).Required().WithErrorCode("Validations.Own")));
         Assert.ThrowsExactly<ArgumentException>(() => For(v => v.For(x => x.Name).Required().WithErrorCode("propio.codigo")));
         Assert.ThrowsExactly<ArgumentException>(() => For(v => v.For(x => x.Name).Required().WithMessage(" ")));
         Assert.ThrowsExactly<ArgumentException>(() => For(v => v.For(x => x.Name).WithName(" ")));
@@ -523,7 +523,7 @@ public class ValidatorTests
     [TestMethod]
     public void Own_Codes_Must_Be_Module_Dot_Reason_PascalCase_Ascii()
     {
-        foreach (var good in new[] { "Pedidos.SinNombre", "AZ.Zaz09", "A.B.C", "M1.X9" })
+        foreach (var good in new[] { "Orders.MissingName", "AZ.Zaz09", "A.B.C", "M1.X9" })
         {
             For(v => v.For(x => x.Name).Required().WithErrorCode(good));
         }

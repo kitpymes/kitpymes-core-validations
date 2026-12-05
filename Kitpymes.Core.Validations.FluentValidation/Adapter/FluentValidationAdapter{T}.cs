@@ -30,7 +30,7 @@ using FV = global::FluentValidation;
 /// (<c>Items[0].Name</c> pasa a <c>items.0.name</c>, respetando <c>[JsonPropertyName]</c>) y un código <c>Validations.*</c> equivalente al de la regla
 /// (<c>NotEmpty</c> da <c>Validations.Required</c>). Un código propio puesto con <c>WithErrorCode</c> se respeta si
 /// tiene la forma <c>Modulo.Motivo</c> y no usa el prefijo <c>Validations.</c>; si no, queda
-/// <c>Validations.Condicion</c>. Los fallos sin campo (reglas sobre el objeto entero sin
+/// <c>Validations.Condition</c>. Los fallos sin campo (reglas sobre el objeto entero sin
 /// <c>OverridePropertyName</c>) van al mensaje del error.</para>
 /// <para>Las reglas siguen siendo las de FluentValidation: <c>NotEmpty</c> da <c>Validations.Required</c> pero, a
 /// diferencia de <c>Required</c> de <c>Validator&lt;T&gt;</c>, también falla con el valor por defecto de un tipo valor

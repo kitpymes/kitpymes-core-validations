@@ -54,7 +54,7 @@ public sealed class CreateOrderValidator : Validator<CreateOrder>
         RuleFor(x => x.Email).Required().Email();
         RuleFor(x => x.Address).SetValidator(new AddressValidator());
         RuleForEach(x => x.Lines).SetValidator(new LineValidator());
-        RuleFor(x => x.To).Must((order, to) => to > order.From).WithErrorCode("Pedidos.FechasCruzadas");
+        RuleFor(x => x.To).Must((order, to) => to > order.From).WithErrorCode("Orders.DatesOverlap");
         RuleFor(x => x.Vat).Required().When(x => x.IsCompany);
     }
 }

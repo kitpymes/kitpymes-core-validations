@@ -57,9 +57,9 @@ public sealed class CustomerValidator : AbstractValidator<Customer>
         RuleFor(x => x.Age).InclusiveBetween(18, 99);
         RuleFor(x => x.Address!.Name).MaximumLength(3).When(x => x.Address is not null);
         RuleForEach(x => x.Items).ChildRules(item => item.RuleFor(i => i.Code).NotNull());
-        RuleFor(x => x.Other).Must(o => o != "propio").WithErrorCode("Clientes.Propio");
+        RuleFor(x => x.Other).Must(o => o != "propio").WithErrorCode("Customers.Own");
         RuleFor(x => x.Other).Must(o => o != "malo").WithErrorCode("codigo malo");
-        RuleFor(x => x.Other).Must(o => o != "reservado").WithErrorCode("Validations.Reservado");
+        RuleFor(x => x.Other).Must(o => o != "reservado").WithErrorCode("Validations.Reserved");
         RuleFor(x => x.Name).Custom((name, context) =>
         {
             if (name == "raiz")
@@ -163,7 +163,7 @@ public class AdapterTests
     [TestMethod]
     public async Task Own_Codes_Are_Kept_Only_If_Valid_And_Not_Reserved()
     {
-        foreach (var (other, code) in new[] { ("propio", "Clientes.Propio"), ("malo", ValidationErrorCodes.Condition), ("reservado", ValidationErrorCodes.Condition) })
+        foreach (var (other, code) in new[] { ("propio", "Customers.Own"), ("malo", ValidationErrorCodes.Condition), ("reservado", ValidationErrorCodes.Condition) })
         {
             var customer = Good();
             customer.Other = other;
