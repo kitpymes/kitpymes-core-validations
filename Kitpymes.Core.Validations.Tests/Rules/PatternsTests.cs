@@ -15,7 +15,72 @@ public class PatternsTests
     {
         "ana@kitpymes.com", "ana.b-c@dominio.es", "ana@dominio", "ana@dominio.comercial", "@dominio.com", "ana@@x.com",
         "José Ñúñez", "Ana1", "ana_b", "mi-sub.dominio_1", "sub dominio", "ÅøØ", "x", "a.b", "a@b.co.uk", "ñ@ñ.es",
+
+        // Los casos de la regla del correo (los mismos en Shared y Entities).
+        "ana+facturas@gmail.com",
+        "ana@dominio.info",
+        "ana@estudio.travel",
+        "ana@tienda.online",
+        "ana@empresa.com.ar",
+        "ana@ayto.gob.es",
+        "ana@uni.ac.uk",
+        "ana@mail.empresa.com",
+        "ana@a.b.c.empresa.es",
+        "o'neil@empresa.ie",
+        "ana_lopez-g@empresa.es",
+        "ANA@EMPRESA.ES",
+        "ana@xn--and-6ma2c.com",
+        "1234@empresa.es",
+        "a@b.co",
+        "ana.lopez@empresa.es",
+        "josé@empresa.es",
+        "ana@ñandú.es",
+        "a@b.c",
+        "taro.@docomo.ne.jp",
+        "ana@-empresa.com",
+        "ana@empresa-.com",
+        "ana",
+        "a@b@c.com",
+        "ana@empresa",
+        "ana@.com",
+        "ana@empresa.",
+        "ana@empresa..com",
+        ".ana@empresa.com",
+        "ana..@empresa.com",
+        "an..a@empresa.com",
+        "@empresa.com",
+        "ana lopez@empresa.com",
+        " ana@empresa.com",
+        "ana@empresa.com ",
+        "<ana@empresa.com>",
+        "Ana <ana@empresa.com>",
+        "a,b@empresa.com",
+        "\"ana\"@empresa.com",
+        "ana@[1.2.3.4]",
+        "ana;b@empresa.com",
+        "ana@empresa.com\n",
+        "ana@empresa.com\r\nBcc: otro@empresa.com",
+        "ana\t@empresa.com",
+        "ana\u0000@empresa.com",
+        "ana@empresa.com\u00A0",
+        "ana@empresa.com\u2028",
+        "ana\u200B@empresa.com",
+        "ana@\u202Emoc.asrepme",
+        "\uFEFFana@empresa.com",
+        "ana\u00AD@empresa.com",
+        "ana\uD800@empresa.com",
     };
+
+    // La regla del correo es la misma cadena que la de Shared, con las mismas opciones (las muestras son la
+    // segunda red).
+    [TestMethod]
+    public void Email_Is_The_Same_Rule_As_Shared()
+    {
+        var field = typeof(Validator<>).Assembly.GetType("Kitpymes.Core.Validations.Internal.Patterns")!
+            .GetField("Email", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
+        Assert.AreEqual(Kitpymes.Core.Shared.Util.Regexp.ForEmail, field.GetRawConstantValue());
+    }
 
     [TestMethod]
     public async Task Same_Result_As_Shared()
