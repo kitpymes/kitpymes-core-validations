@@ -1,3 +1,46 @@
+# v.4.0.0
+Versión mayor: los códigos de error pasan al inglés y la regla del correo deja de aceptar lo que sólo aceptaba la anterior. No se quita ni cambia ninguna firma: todo sigue compilando, y por eso hay que leer esta guía (lo que rompe, rompe sin error de compilación). Los tres paquetes (Kitpymes.Core.Validations, .Abstractions y .FluentValidation) se suben juntos.
+
+## Cambios incompatibles y cómo migrar desde la 3.0.1
+
+1. Códigos de error en inglés. Cada código de ValidationErrorCodes es ahora "Validations." más el nombre de su constante. Los nombres de las constantes no cambian; sus valores sí:
+  Invalid             Validations.Invalido       -> Validations.Invalid
+  Required            Validations.Requerido      -> Validations.Required
+  MaxLength           Validations.LongitudMaxima -> Validations.MaxLength
+  MinLength           Validations.LongitudMinima -> Validations.MinLength
+  Name                Validations.Nombre         -> Validations.Name
+  Subdomain           Validations.Subdominio     -> Validations.Subdomain
+  Format              Validations.Formato        -> Validations.Format
+  GreaterThan         Validations.Mayor          -> Validations.GreaterThan
+  GreaterThanOrEqual  Validations.MayorOIgual    -> Validations.GreaterThanOrEqual
+  LessThan            Validations.Menor          -> Validations.LessThan
+  LessThanOrEqual     Validations.MenorOIgual    -> Validations.LessThanOrEqual
+  Between             Validations.Rango          -> Validations.Between
+  Equal               Validations.Igual          -> Validations.Equal
+  NotEqual            Validations.Distinto       -> Validations.NotEqual
+  Enum                Validations.EnumValido     -> Validations.Enum
+  Condition           Validations.Condicion      -> Validations.Condition
+  Depth               Validations.Profundidad    -> Validations.Depth
+  Configuration       Validations.Configuracion  -> Validations.Configuration
+   Email ("Validations.Email") no cambia. El adaptador de FluentValidation da los mismos códigos nuevos (NotEmpty da Validations.Required). Los mensajes no cambian.
+   Cómo migrar:
+   - Quien compara con las constantes (ValidationErrorCodes.Required...) tiene que recompilar: son const y el valor queda copiado en el código que las usa. Una librería compilada contra la 3.x que las compare sigue comparando con el texto viejo, sin ningún error, hasta que se recompile contra la 4.0.0.
+   - Quien guardó, compara o traduce los textos ("Validations.Requerido") en su código, en el frontend, en ficheros de recursos o en datos guardados tiene que cambiarlos por los nuevos.
+     Antes: if (error.Code == "Validations.Requerido") ...
+     Después: if (error.Code == ValidationErrorCodes.Required) ...   // "Validations.Required"
+   - Quien traducía los códigos viejos a inglés en su aplicación (un comportamiento propio del mediador, por ejemplo) ya no lo necesita.
+   - Subir juntos Kitpymes.Core.Validations y Kitpymes.Core.Validations.FluentValidation: con versiones distintas, una misma aplicación daría códigos viejos y nuevos a la vez.
+
+2. Regla del correo (Email()) más estricta, la misma que Kitpymes.Core.Shared 3.0.0 y Kitpymes.Core.Entities 4.0.0. Ya no se aceptan:
+   - un punto al principio de la parte local o dos seguidos (.ana@empresa.com, an..a@empresa.com);
+   - un salto de línea al final;
+   - más de 64 caracteres antes de la @ o más de 254 en total (RFC 5321).
+   Todo lo demás que aceptaba la 3.0.1 se sigue aceptando.
+   Cómo migrar: subir a la vez Kitpymes.Core.Shared 3.0.0 y Kitpymes.Core.Entities 4.0.0 (con una sin subir, el validador y Email.Create no coinciden). Recortar espacios y saltos de línea antes de validar. Los correos ya guardados que no pasan se siguen leyendo si la capa de datos no los vuelve a validar (Entities, FromStored); al editarlos o reenviarlos, el validador da Validations.Email.
+
+## Interno
+- La validación de paquete compara con la 3.0.1.
+
 # v.3.0.1
 Parche: la regla del correo (RuleBuilder.Email()) rechazaba correos válidos. Es la misma regla que Kitpymes.Core.Shared 2.1.2 (los tests comparan la cadena y una lista de casos con la de Shared). Sólo amplía: todo lo que aceptaba la sigue aceptando. Hay que subir juntas Kitpymes.Core.Shared 2.1.2, Kitpymes.Core.Validations 3.0.1 y Kitpymes.Core.Entities 3.0.1: con una sin subir, un correo que el validador deja pasar puede hacer lanzar a Email.Create (un 500 en vez de un 400).
 

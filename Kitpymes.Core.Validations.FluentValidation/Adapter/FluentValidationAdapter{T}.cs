@@ -28,11 +28,11 @@ using FV = global::FluentValidation;
 /// <remarks>
 /// <para>Cada fallo de FluentValidation se convierte en un <see cref="FieldError"/> con la ruta de Angular
 /// (<c>Items[0].Name</c> pasa a <c>items.0.name</c>, respetando <c>[JsonPropertyName]</c>) y un código <c>Validations.*</c> equivalente al de la regla
-/// (<c>NotEmpty</c> da <c>Validations.Requerido</c>). Un código propio puesto con <c>WithErrorCode</c> se respeta si
+/// (<c>NotEmpty</c> da <c>Validations.Required</c>). Un código propio puesto con <c>WithErrorCode</c> se respeta si
 /// tiene la forma <c>Modulo.Motivo</c> y no usa el prefijo <c>Validations.</c>; si no, queda
-/// <c>Validations.Condicion</c>. Los fallos sin campo (reglas sobre el objeto entero sin
+/// <c>Validations.Condition</c>. Los fallos sin campo (reglas sobre el objeto entero sin
 /// <c>OverridePropertyName</c>) van al mensaje del error.</para>
-/// <para>Las reglas siguen siendo las de FluentValidation: <c>NotEmpty</c> da <c>Validations.Requerido</c> pero, a
+/// <para>Las reglas siguen siendo las de FluentValidation: <c>NotEmpty</c> da <c>Validations.Required</c> pero, a
 /// diferencia de <c>Required</c> de <c>Validator&lt;T&gt;</c>, también falla con el valor por defecto de un tipo valor
 /// (<c>0</c>, <c>Guid.Empty</c>).</para>
 /// <para>Se registra con <c>LoadFluentValidationAdapters</c>.</para>
@@ -43,31 +43,31 @@ public sealed class FluentValidationAdapter<T> : IValidator<T>
     /// <summary>
     /// Código del error general de validación (el mismo que <c>ValidationErrorCodes.Invalid</c>).
     /// </summary>
-    private const string InvalidCode = "Validations.Invalido";
+    private const string InvalidCode = "Validations.Invalid";
 
     /// <summary>
     /// Código de una regla sin equivalente (el mismo que <c>ValidationErrorCodes.Condition</c>).
     /// </summary>
-    private const string ConditionCode = "Validations.Condicion";
+    private const string ConditionCode = "Validations.Condition";
 
     private const string Prefix = "Validations.";
 
     private static readonly Dictionary<string, string> Codes = new (StringComparer.Ordinal)
     {
-        ["NotNullValidator"] = "Validations.Requerido",
-        ["NotEmptyValidator"] = "Validations.Requerido",
-        ["MaximumLengthValidator"] = "Validations.LongitudMaxima",
-        ["MinimumLengthValidator"] = "Validations.LongitudMinima",
+        ["NotNullValidator"] = "Validations.Required",
+        ["NotEmptyValidator"] = "Validations.Required",
+        ["MaximumLengthValidator"] = "Validations.MaxLength",
+        ["MinimumLengthValidator"] = "Validations.MinLength",
         ["EmailValidator"] = "Validations.Email",
-        ["RegularExpressionValidator"] = "Validations.Formato",
-        ["GreaterThanValidator"] = "Validations.Mayor",
-        ["GreaterThanOrEqualValidator"] = "Validations.MayorOIgual",
-        ["LessThanValidator"] = "Validations.Menor",
-        ["LessThanOrEqualValidator"] = "Validations.MenorOIgual",
-        ["InclusiveBetweenValidator"] = "Validations.Rango",
-        ["EqualValidator"] = "Validations.Igual",
-        ["NotEqualValidator"] = "Validations.Distinto",
-        ["EnumValidator"] = "Validations.EnumValido",
+        ["RegularExpressionValidator"] = "Validations.Format",
+        ["GreaterThanValidator"] = "Validations.GreaterThan",
+        ["GreaterThanOrEqualValidator"] = "Validations.GreaterThanOrEqual",
+        ["LessThanValidator"] = "Validations.LessThan",
+        ["LessThanOrEqualValidator"] = "Validations.LessThanOrEqual",
+        ["InclusiveBetweenValidator"] = "Validations.Between",
+        ["EqualValidator"] = "Validations.Equal",
+        ["NotEqualValidator"] = "Validations.NotEqual",
+        ["EnumValidator"] = "Validations.Enum",
     };
 
     private readonly FV.IValidator<T> _validator;

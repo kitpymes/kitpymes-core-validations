@@ -43,7 +43,7 @@ dotnet add package Kitpymes.Core.Validations
 
 ### Validator&lt;T&gt;
 
-Valida la forma de un comando, una consulta o cualquier objeto y devuelve un `Result` de Kitpymes.Core.Results: correcto, o un error de validación (`Validations.Invalido`) con un `FieldError` por cada campo que falla. Las reglas de negocio (duplicados, saldos) no van aquí, sino en el dominio o en el manejador.
+Valida la forma de un comando, una consulta o cualquier objeto y devuelve un `Result` de Kitpymes.Core.Results: correcto, o un error de validación (`Validations.Invalid`) con un `FieldError` por cada campo que falla. Las reglas de negocio (duplicados, saldos) no van aquí, sino en el dominio o en el manejador.
 
 ```cs
 public sealed class CreateOrderValidator : Validator<CreateOrder>
@@ -54,13 +54,13 @@ public sealed class CreateOrderValidator : Validator<CreateOrder>
         RuleFor(x => x.Email).Required().Email();
         RuleFor(x => x.Address).SetValidator(new AddressValidator());
         RuleForEach(x => x.Lines).SetValidator(new LineValidator());
-        RuleFor(x => x.To).Must((order, to) => to > order.From).WithErrorCode("Pedidos.FechasCruzadas");
+        RuleFor(x => x.To).Must((order, to) => to > order.From).WithErrorCode("Orders.DatesOverlap");
         RuleFor(x => x.Vat).Required().When(x => x.IsCompany);
     }
 }
 
 Result result = await new CreateOrderValidator().ValidateAsync(command, cancellationToken);
-// result.Error.Fields: { Field = "lines.0.quantity", Code = "Validations.Mayor", Message = "El campo 'lines.0.quantity' debe ser mayor que 0." }
+// result.Error.Fields: { Field = "lines.0.quantity", Code = "Validations.GreaterThan", Message = "El campo 'lines.0.quantity' debe ser mayor que 0." }
 ```
 
 - El campo va con la ruta de un formulario de Angular: camelCase (respeta `[JsonPropertyName]`), con puntos y con el índice en las colecciones.
@@ -83,7 +83,7 @@ services.LoadFluentValidationAdapters(typeof(CustomerValidator).Assembly);
 services.LoadValidations(o => o.WithAssemblies(typeof(CustomerValidator).Assembly));
 ```
 
-Expone cada `AbstractValidator<T>` como `IValidator<T>`, con las mismas rutas (`Items[0].Name` pasa a `items.0.name`) y los mismos códigos (`NotEmpty` da `Validations.Requerido`).
+Expone cada `AbstractValidator<T>` como `IValidator<T>`, con las mismas rutas (`Items[0].Name` pasa a `items.0.name`) y los mismos códigos (`NotEmpty` da `Validations.Required`).
 
 ### Migrar desde la 2.x
 

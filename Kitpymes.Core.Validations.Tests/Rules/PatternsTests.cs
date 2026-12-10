@@ -95,15 +95,27 @@ public class PatternsTests
         Assert.IsTrue((await email.ValidateAsync(new Order { Name = new string('a', 64) + "@" + new string('b', 186) + ".co" })).IsSuccess, "El más largo (64 y 254) no pasa.");
     }
 
-    // La regla del correo es la misma cadena que la de Shared, con las mismas opciones (las muestras son la
-    // segunda red).
+    // La regla de formato del correo de Shared 3.0.0 es la regla simple de la 2.1.2, sin la anterior. Mientras los
+    // tests usen Shared 2.1.2, se compara con esa regla simple (privada en la 2.1.2); con Shared 3.0.0, con
+    // Regexp.ForEmail y ToIsEmail.
+    private static readonly string SharedEmailRule = (string)typeof(Kitpymes.Core.Shared.Util.Regexp)
+        .GetField("EmailRule", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+        .GetRawConstantValue()!;
+
+    private static bool SharedIsEmail(string value)
+        => value.Length <= 254
+            && value.IndexOf('@', StringComparison.Ordinal) <= 64
+            && !value.EndsWith('\n')
+            && System.Text.RegularExpressions.Regex.IsMatch(value, SharedEmailRule, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    // La regla del correo es la misma cadena que la de Shared (las muestras son la segunda red).
     [TestMethod]
     public void Email_Is_The_Same_Rule_As_Shared()
     {
         var field = typeof(Validator<>).Assembly.GetType("Kitpymes.Core.Validations.Internal.Patterns")!
             .GetField("Email", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
 
-        Assert.AreEqual(Kitpymes.Core.Shared.Util.Regexp.ForEmail, field.GetRawConstantValue());
+        Assert.AreEqual(SharedEmailRule, field.GetRawConstantValue());
     }
 
     [TestMethod]
@@ -117,7 +129,7 @@ public class PatternsTests
         {
             var order = new Order { Name = sample };
 
-            Assert.AreEqual(sample.ToIsEmail(), (await email.ValidateAsync(order)).IsSuccess, "Email: " + sample);
+            Assert.AreEqual(sample.Length == 0 || SharedIsEmail(sample), (await email.ValidateAsync(order)).IsSuccess, "Email: " + sample);
             Assert.AreEqual(sample.ToIsName(), (await name.ValidateAsync(order)).IsSuccess, "Name: " + sample);
             Assert.AreEqual(sample.ToIsSubdomain(), (await subdomain.ValidateAsync(order)).IsSuccess, "Subdomain: " + sample);
         }
