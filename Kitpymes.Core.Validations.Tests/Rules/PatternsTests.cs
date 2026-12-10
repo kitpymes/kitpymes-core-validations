@@ -71,6 +71,30 @@ public class PatternsTests
         "ana\uD800@empresa.com",
     };
 
+    // Desde la 4.0.0 se rechaza lo que sólo aceptaba la regla anterior: punto al principio de la parte local o dos
+    // seguidos, salto de línea al final, más de 64 caracteres antes de la @ o más de 254 en total.
+    [TestMethod]
+    public async Task Email_Rejects_What_Only_The_Previous_Rule_Accepted()
+    {
+        var email = new TestValidator<Order>(v => v.For(x => x.Name).Email());
+        var emails = new[]
+        {
+            ".ana@empresa.com",
+            "ana..@empresa.com",
+            "an..a@empresa.com",
+            "ana@empresa.com\n",
+            new string('a', 65) + "@empresa.es",
+            new string('a', 64) + "@" + new string('b', 187) + ".co",
+        };
+
+        for (var i = 0; i < emails.Length; i++)
+        {
+            Assert.IsFalse((await email.ValidateAsync(new Order { Name = emails[i] })).IsSuccess, "Caso número " + i);
+        }
+
+        Assert.IsTrue((await email.ValidateAsync(new Order { Name = new string('a', 64) + "@" + new string('b', 186) + ".co" })).IsSuccess, "El más largo (64 y 254) no pasa.");
+    }
+
     // La regla del correo es la misma cadena que la de Shared, con las mismas opciones (las muestras son la
     // segunda red).
     [TestMethod]
