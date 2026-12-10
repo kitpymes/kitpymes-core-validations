@@ -35,7 +35,8 @@ Versión mayor: los códigos de error pasan al inglés y la regla del correo dej
    - un punto al principio de la parte local o dos seguidos (.ana@empresa.com, an..a@empresa.com);
    - un salto de línea al final;
    - más de 64 caracteres antes de la @ o más de 254 en total (RFC 5321).
-   Todo lo demás que aceptaba la 3.0.1 se sigue aceptando.
+   Todo lo demás que aceptaba la 3.0.1 se sigue aceptando. Los límites cuentan caracteres de .NET (unidades UTF-16), no octetos.
+   Ojo: esto es RuleBuilder.Email(). En el adaptador de FluentValidation, Validations.Email sale de la regla EmailAddress() de FluentValidation, que no cambia.
    Cómo migrar: subir a la vez Kitpymes.Core.Shared 3.0.0 y Kitpymes.Core.Entities 4.0.0 (con una sin subir, el validador y Email.Create no coinciden). Recortar espacios y saltos de línea antes de validar. Los correos ya guardados que no pasan se siguen leyendo si la capa de datos no los vuelve a validar (Entities, FromStored); al editarlos o reenviarlos, el validador da Validations.Email.
 
 ## Interno
