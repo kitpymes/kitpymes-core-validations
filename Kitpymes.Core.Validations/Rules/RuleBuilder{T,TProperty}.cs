@@ -97,10 +97,16 @@ public sealed class RuleBuilder<T, TProperty> : IRule<T>
     }
 
     /// <summary>
-    /// El texto tiene un formato de email válido.
+    /// El texto es un email válido: el formato de Kitpymes.Core.Shared 3.0.0, como mucho 64 caracteres antes de la @
+    /// y 254 en total, y sin salto de línea al final.
     /// </summary>
     /// <returns>Este mismo constructor de reglas.</returns>
-    public RuleBuilder<T, TProperty> Email() => Pattern(nameof(Email), ValidationErrorCodes.Email, Patterns.Email);
+    public RuleBuilder<T, TProperty> Email()
+    {
+        RequireString(nameof(Email));
+        var regex = Patterns.Create(Patterns.Email);
+        return Add(ValidationErrorCodes.Email, skipNull: true, (v, _) => ((string)(object)v!).Length == 0 || Patterns.IsEmail((string)(object)v!, regex), f => Messages.For(ValidationErrorCodes.Email, f));
+    }
 
     /// <summary>
     /// El texto sólo tiene letras (también con tilde) y espacios.
