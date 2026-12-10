@@ -16,11 +16,30 @@ using System.Text.RegularExpressions;
 /// </summary>
 internal static class Patterns
 {
-    internal const string Email = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+    /// <summary>
+    /// Regla del email, la misma cadena que <c>Regexp.ForEmail</c> de Kitpymes.Core.Shared 2.1.2 (los tests lo
+    /// comparan): la anterior (hasta la 4.0.0, para no rechazar correos ya aceptados) o la simple de formato.
+    /// </summary>
+    internal const string Email = "(?:" + EmailLegacy + ")|(?:" + EmailRule + ")";
 
     internal const string Name = @"^[a-zA-Z áàäâãÁÀÄÂÃÅéèëêÉÈËÊíìïîÍÌÏÎóòöôõøÓÒÖÔÕúùüûÚÙÜÛçÇħñÑ]*$";
 
     internal const string Subdomain = @"^[-._a-zA-Z0-9]*$";
+
+    /// <summary>
+    /// Regla simple de formato del email (ver <c>Regexp</c> de Shared).
+    /// </summary>
+    internal const string EmailRule = "^" + EmailPart + @"(?:\." + EmailPart + @")*\.?@" + EmailPart + @"(?:\." + EmailPart + @")+$";
+
+    /// <summary>
+    /// Regla del email anterior, tal cual. Se quita en la 4.0.0.
+    /// </summary>
+    internal const string EmailLegacy = @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$";
+
+    /// <summary>
+    /// Un trozo de un email (ver <c>Regexp</c> de Shared).
+    /// </summary>
+    internal const string EmailPart = @"[^\s\x85\uFEFF\x00-\x1F\x7F-\x9F\u00AD\u0600-\u0605\u061C\u06DD\u070F\u0890\u0891\u08E2\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFFF9-\uFFFB\uD800-\uDFFF\uE000-\uF8FF@""\(\),:;<>\[\]\\.]+";
 
     internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(1);
 
